@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantry Pal - Smart Food Expiry Tracker</title>
+    <style>
+        :root {
+            --bg-color: #fbf9f4;
+            --text-color: #4a3b32;
+            --primary-orange: #d6764d;
+            --primary-orange-hover: #be5f37;
+            --btn-secondary: #f4ece1;
+            --card-white: #ffffff;
+            --tag-green-bg: #eaf6ec;
+            --tag-green-text: #2b7a3e;
+            --tag-orange-bg: #fdf3e7;
+            --tag-orange-text: #c4731a;
+            --tag-red-bg: #fbebeb;
+            --tag-red-text: #c93b3b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ==================== LOGIN CONTAINER ==================== */
+        .login-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .app-logo-icon {
+            font-size: 40px;
+            background: #f4ece1;
+            padding: 15px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .login-wrapper h1 {
+            font-size: 32px;
+            margin: 5px 0;
+            font-weight: 800;
+        }
+
+        .login-subtitle {
+            color: #7a6e67;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .login-card {
+            background: var(--card-white);
+            width: 100%;
+            max-width: 440px;
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 8px 24px rgba(74, 59, 50, 0.05);
+            box-sizing: border-box;
+        }
+
+        .login-card h3 {
+            margin-top: 0;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            color: #7a6e67;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* ==================== FORM FIELDS & BUTTONS ==================== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #ebdcd0;
+            background-color: #fdfcf9;
+            border-radius: 14px;
+            font-size: 15px;
+            color: var(--text-color);
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-orange);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 14px;
+            background-color: #e5b39d;
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-main.active {
+            background-color: var(--primary-orange);
+        }
+
+        .btn-main.active:hover {
+            background-color: var(--primary-orange-hover);
+        }
+
+        /* ==================== DASHBOARD HEADER ==================== */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background: var(--bg-color);
+            border-bottom: 1px solid #ebdcd0;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 20px;
+            gap: 10px;
+        }
+
+        .leave-btn {
+            background: none;
+            border: none;
+            color: #7a6e67;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ==================== DASHBOARD CONTENT ==================== */
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* STATS STRIP */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-white);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #ebdcd0;
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: #7a6e67;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .stat-card.safe { background-color: var(--tag-green-bg); color: var(--tag-green-text); }
+        .stat-card.warning { background-color: var(--tag-orange-bg); color: var(--tag-orange-text); }
+        .stat-card.expired { background-color: var(--tag-red-bg); color: var(--tag-red-text); }
+
+        /* SECTION HEADER */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-header h2 {
+            font-size: 26px;
+            margin: 0;
+        }
+
+        .add-food-trigger {
+            background-color: var(--primary-orange);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* FOOD CARDS LIST */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .food-card {
+            background: var(--card-white);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #ebdcd0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 110px;
+        }
+
+        .food-card h4 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            text-transform: capitalize;
+            padding-right: 25px;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: #b5a99e;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .delete-btn:hover { color: var(--tag-red-text); }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            width: fit-content;
+            margin-bottom: 15px;
+        }
+
+        .status-badge.green { background: var(--tag-green-bg); color: var(--tag-green-text); }
+        .status-badge.orange { background: var(--tag-orange-bg); color: var(--tag-orange-text); }
+        .status-badge.red { background: var(--tag-red-bg); color: var(--tag-red-text); }
+
+        .exp-date {
+            font-size: 13px;
+            color: #7a6e67;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* ==================== MODAL DIALOG POPUP ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(40, 30, 25, 0.4);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--card-white);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 460px;
+            box-sizing: border-box;
+            position: relative;
+            text-align: center;
+        }
+
+        .modal-close-x {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #a5988f;
+            cursor: pointer;
+        }
+
+        .modal-content h2 { margin: 0 0 5px 0; font-size: 22px; }
+        .modal-subtitle { color: #7a6e67; font-size: 14px; margin-bottom: 25px; }
+
+        .modal-content .form-group { text-align: left; }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-cancel {
+            background: var(--btn-secondary);
+            color: var(--text-color);
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* UI Control Hidden Utilities */
+        #main-dashboard-view, #login-view { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="login-view" class="login-wrapper">
+        <div class="app-logo-icon">🥕</div>
+        <h1>Pantry Pal</h1>
+        <div class="login-subtitle">Your warm kitchen companion.</div>
+
+        <div class="login-card">
+            <h3>Who is checking the fridge?</h3>
+            <p>Enter your name to access your personal pantry.</p>
+
+            <div class="form-group">
+                <label>Your Name</label>
+                <input type="text" id="username-input" placeholder="e.g. roommate_alex" oninput="toggleLoginBtn(this.value)">
+            </div>
+            <button id="login-submit-btn" class="btn-main" onclick="handleLogin()">Open Pantry</button>
+        </div>
+    </div>
+
+    <div id="main-dashboard-view">
+        <nav class="navbar">
+            <div class="nav-logo">
+                <span>🍎</span> <span id="pantry-title-name">My Pantry</span>
+            </div>
+            <button class="leave-btn" onclick="handleLogout()">
+                <span>🚪</span> Leave
+            </button>
+        </nav>
+
+        <main class="dashboard-container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="label">Total Items</div>
+                    <div class="number" id="count-total">0</div>
+                </div>
+                <div class="stat-card safe">
+                    <div class="label">✓ Safe</div>
+                    <div class="number" id="count-safe">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="label">⚠ Expiring Soon</div>
+                    <div class="number" id="count-warning">0</div>
+                </div>
+                <div class="stat-card expired">
+                    <div class="label">🛇 Expired</div>
+                    <div class="number" id="count-expired">0</div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2>Your Food</h2>
+                <button class="add-food-trigger" onclick="openModal()">
+                    <span>+</span> Add Food
+                </button>
+            </div>
+
+            <div id="food-cards-output" class="food-grid"></div>
+        </main>
+    </div>
+
+    <div id="add-food-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close-x" onclick="closeModal()">×</button>
+            <h2>Add Fresh Food</h2>
+            <div class="modal-subtitle">Keep track of what's in your fridge.</div>
+
+            <div class="form-group">
+                <label>What is it?</label>
+                <input type="text" id="modal-food-name" placeholder="e.g. Whole Milk, Spinach">
+            </div>
+            <div class="form-group">
+                <label>When does it expire?</label>
+                <input type="date" id="modal-expiry-date">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-main active" onclick="handleCreateFoodItem()">Add to Pantry</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeUser = "";
+
+        // Check login state on launch
+        window.onload = function() {
+            activeUser = localStorage.getItem("activeUser");
+            if (activeUser) {
+                initDashboard();
+            } else {
+                document.getElementById("login-view").style.display = "flex";
+            }
+        }
+
+        function toggleLoginBtn(val) {
+            const btn = document.getElementById("login-submit-btn");
+            if(val.trim() !== "") {
+                btn.classList.add("active");
+            } else {
+                btn.classList.remove("active");
+            }
+        }
+
+        function handleLogin() {
+            let nameInput = document.getElementById("username-input").value;
+            if (nameInput.trim() === "") return;
+
+            localStorage.setItem("activeUser", nameInput.trim());
+            activeUser = nameInput.trim();
+            initDashboard();
+        }
+
+        function handleLogout() {
+            localStorage.removeItem("activeUser");
+            document.getElementById("main-dashboard-view").style.display = "none";
+            document.getElementById("username-input").value = "";
+            document.getElementById("login-submit-btn").classList.remove("active");
+            document.getElementById("login-view").style.display = "flex";
+        }
+
+        function initDashboard() {
+            document.getElementById("login-view").style.display = "none";
+            document.getElementById("main-dashboard-view").style.display = "block";
+
+            // Format name capitalization nicely for top header bar
+            let capitalizedName = activeUser.charAt(0).toUpperCase() + activeUser.slice(1);
+            document.getElementById("pantry-title-name").innerText = capitalizedName + "'s Pantry";
+
+            renderPantryData();
+        }
+
+        /* MODAL DIALOG ACTIONS */
+        function openModal() {
+            document.getElementById("add-food-modal").classList.add("open");
+        }
+
+        function closeModal() {
+            document.getElementById("add-food-modal").classList.remove("open");
+            document.getElementById("modal-food-name").value = "";
+            document.getElementById("modal-expiry-date").value = "";
+        }
+
+        /* CREATE OPERATION */
+        function handleCreateFoodItem() {
+            let foodName = document.getElementById("modal-food-name").value;
+            let expiryDate = document.getElementById("modal-expiry-date").value;
+
+            if (foodName.trim() === "" || expiryDate === "") {
+                alert("Please fill in all requested values!");
+                return;
+            }
+
+            let history = JSON.parse(localStorage.getItem("pantryData_" + activeUser)) || [];
+
+            // Unique ID to easily pinpoint and destroy/delete the card later
+            let newItem = {
+                id: Date.now(),
+                name: foodName.trim(),
+                date: expiryDate
+            };
+
+            history.push(newItem);
+            localStorage.setItem("pantryData_" + activeUser, JSON.stringify(history));
+
+            closeModal();
+            renderPantryData();
+        }
+
+        /* DELETE OPERATION */
+        function deleteFoodItem(itemId) {
+            let history = JSON.parse(localStorage.getItem("pantryData_" + activeUser)) || [];
+            // filter out the item to remove it
+            history = history.filter(item => item.id !== itemId);
+            localStorage.setItem("pantryData_" + activeUser, JSON.stringify(history));
+            renderPantryData();
+        }
+
+        /* RENDER PROCESS (CALCULATIONS, METRICS LOOP & DATA PRINT) */
+        function renderPantryData() {
+            let history = JSON.parse(localStorage.getItem("pantryData_" + activeUser)) || [];
+            let outputGrid = document.getElementById("food-cards-output");
+            outputGrid.innerHTML = "";
+
+            // Counters initialized
+            let total = history.length;
+            let safeCount = 0;
+            let warningCount = 0;
+            let expiredCount = 0;
+
+            let today = new Date();
+            today.setHours(0,0,0,0);
+
+            if (total === 0) {
+                outputGrid.innerHTML = `<p style="color:#7a6e67; grid-column: 1/-1;"><em>Your pantry dashboard is empty. Click "+ Add Food" above to track items.</em></p>`;
+            }
+
+            // Loop array items
+            history.forEach(item => {
+                let exp = new Date(item.date);
+                exp.setHours(0,0,0,0);
+
+                let timeDiff = exp - today;
+                let daysLeft = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+
+                let badgeClass = "";
+                let badgeText = "";
+
+                // Control structures for states
+                if (daysLeft < 0) {
+                    expiredCount++;
+                    badgeClass = "red";
+                    badgeText = `⚠ Expired ${Math.abs(daysLeft)} days ago`;
+                } else if (daysLeft <= 3) {
+                    warningCount++;
+                    badgeClass = "orange";
+                    badgeText = `⚠ ${daysLeft} days left`;
+                } else {
+                    safeCount++;
+                    badgeClass = "green";
+                    badgeText = `✓ ${daysLeft} days remaining`;
+                }
+
+                // Format display date smoothly (e.g., May 31, 2026)
+                let formattedDate = exp.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                // Append card architecture
+                outputGrid.innerHTML += `
+                    <div class="food-card">
+                        <div>
+                            <h4>${item.name}</h4>
+                            <button class="delete-btn" onclick="deleteFoodItem(${item.id})">🗑</button>
+                            <div class="status-badge ${badgeClass}">${badgeText}</div>
+                        </div>
+                        <div class="exp-date">🕒 Exp: ${formattedDate}</div>
+                    </div>
+                `;
+            });
+
+            // Update stats strip values
+            document.getElementById("count-total").innerText = total;
+            document.getElementById("count-safe").innerText = safeCount;
+            document.getElementById("count-warning").innerText = warningCount;
+            document.getElementById("count-expired").innerText = expiredCount;
+        }
+    </script>
+</body>
+</html>
